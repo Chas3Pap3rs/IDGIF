@@ -41,7 +41,6 @@
         // Dynamically set the base path for scripts
         const scriptBase = config.getBaseUrl() || '..';
         document.write(`
-            <script src="${scriptBase}/js/config.js"><\/script>
             <script src="${scriptBase}/js/components.js"><\/script>
             <script src="${scriptBase}/js/idgif.js"><\/script>
         `);
@@ -50,14 +49,6 @@
         document.addEventListener('DOMContentLoaded', () => {
             const componentPath = config.isProduction ? `${config.getBaseUrl()}/components/navbar.html` : '../components/navbar.html';
             loadComponent('navbar-container', componentPath);
-            
-            // Update API attribution based on current API preference
-            const currentAPI = localStorage.getItem('preferredAPI') || 'GIPHY';
-            const attribution = document.querySelector('.powered-by p');
-            if (attribution) {
-                attribution.textContent = `Powered by ${currentAPI}`;
-            }
-            
             initSearch();
         });
     </script>

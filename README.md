@@ -9,7 +9,43 @@ Details on how to use it or what functionaliy is offered:
     Simply search for what type of GIFs you want, or click rabdom if you can't think of anything. Display adjusts the amount of columns of images to ensure you do not overlook any of the search results. You can click on any image from your search results and it will copy the URL of the image.
 
 Technology Used:
-    .html, .css, .js, images, Bootstrap, Google Fonts(Madimi One), 
+    .html, .css, .js, images, Bootstrap, Google Fonts(Madimi One),
+
+GIPHY search proxy:
+    The pages do not call GIPHY from the browser and do not contain an API key. `js/config.js` (`getGiphySearchUrl`) builds the request.
+
+    On https://idgif.com and on localhost:
+
+        GET /api/giphy/search?q=<query>&limit=50
+
+    GitHub Pages (https://chas3pap3rs.github.io/IDGIF/) cannot host the proxy, so that copy calls the production route instead:
+
+        GET https://idgif.com/api/giphy/search?q=<query>&limit=50
+
+    Query parameters from the browser are only `q` (the search text) and `limit` (always `50`). Caddy on the VPS must forward that to `https://api.giphy.com/v1/gifs/search`, strip any client-supplied `api_key`, and append the real key itself. The JSON body must be GIPHY's normal search response, unchanged. The page reads `data[].title` and `data[].images.fixed_width` (`url`, `width`, `height`).
+
+    Pages is a different origin, so that route also has to send `Access-Control-Allow-Origin: https://chas3pap3rs.github.io` (and `Vary: Origin`) or the GitHub Pages copy cannot read the response. Same-origin searches on idgif.com do not need CORS.
+
+    Example Caddy site block (the key lives only here, or in the environment Caddy reads — never in this repo). `route` keeps the query edit ahead of the rewrite. `header_up Host` matters on Caddy before 2.11; 2.11 and newer set it automatically when proxying to HTTPS.
+
+        handle /api/giphy/search {
+            @from_pages header Origin https://chas3pap3rs.github.io
+            route {
+                uri query -api_key
+                rewrite * /v1/gifs/search?{http.request.uri.query}&api_key=YOUR_GIPHY_API_KEY
+                header @from_pages Access-Control-Allow-Origin "https://chas3pap3rs.github.io"
+                header @from_pages Vary Origin
+                reverse_proxy https://api.giphy.com {
+                    header_up Host {upstream_hostport}
+                }
+            }
+        }
+
+    Replace `YOUR_GIPHY_API_KEY` with the real key on the server. Do not commit that file if it contains the key. Merging this client to `main` deploys it; leave the PR unmerged until this route answers with GIPHY JSON.
+
+    The Tenor API shut down on June 30, 2026, so search no longer offers a Tenor switch. tenor.com stays in the Resources menu because the website itself is still up.
+
+    Nothing in this repo supplies a key for local search. To try searches on localhost, run a proxy on `/api/giphy/search` with the contract above, or temporarily point `getGiphySearchUrl` at `https://api.giphy.com/v1/gifs/search` and append your own key in that uncommitted edit. 
 
 Ideas for future improvements:
     1. Make clicking the image/gif copy the image/gif and ensure someone can paste it with the gif working as expected.
