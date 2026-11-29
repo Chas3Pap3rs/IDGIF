@@ -10,6 +10,18 @@ body {
     margin-top: 20px;
 }
 
+.results.search-unavailable {
+    display: block;
+    column-span: all;
+}
+
+.search-status {
+    color: #e9814a;
+    text-align: center;
+    margin: 2rem auto;
+    max-width: 36rem;
+}
+
 p {
     color: white;
 }
