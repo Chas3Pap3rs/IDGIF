@@ -13,12 +13,12 @@
             rel="stylesheet" 
             integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH" 
             crossorigin="anonymous">
-      <script src="../js/config.js"></script>
+      <script src="../js/config.js?v=20261201"></script>
       <script>
           // Add the stylesheet using the same config system as other paths
           const link = document.createElement('link');
           link.rel = 'stylesheet';
-          link.href = `${config.getBaseUrl()}/css/sp-style.css`;
+          link.href = config.withAssetVersion(`${config.getBaseUrl()}/css/sp-style.css`);
           document.head.appendChild(link);
       </script>
   </head>
@@ -41,14 +41,15 @@
         // Dynamically set the base path for scripts
         const scriptBase = config.getBaseUrl() || '..';
         document.write(`
-            <script src="${scriptBase}/js/components.js"><\/script>
-            <script src="${scriptBase}/js/idgif.js"><\/script>
+            <script src="${config.withAssetVersion(scriptBase + '/js/words.js')}"><\/script>
+            <script src="${config.withAssetVersion(scriptBase + '/js/components.js')}"><\/script>
+            <script src="${config.withAssetVersion(scriptBase + '/js/idgif.js')}"><\/script>
         `);
     </script>
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const componentPath = config.isProduction ? `${config.getBaseUrl()}/components/navbar.html` : '../components/navbar.html';
-            loadComponent('navbar-container', componentPath);
+            loadComponent('navbar-container', config.withAssetVersion(componentPath));
             initSearch();
         });
     </script>

@@ -12,6 +12,15 @@
 // at https://api.giphy.com/v1/gifs/search and append your own key in that
 // uncommitted edit. Do not commit a key.
 const config = {
+    // Bump this when shipping JS/CSS so browsers skip a stale cached copy.
+    // The same token is on the script and stylesheet tags that load this file.
+    assetVersion: '20261201',
+
+    withAssetVersion: function(url) {
+        const separator = url.indexOf('?') === -1 ? '?' : '&';
+        return url + separator + 'v=' + this.assetVersion;
+    },
+
     // Check if we're in production (idgif.com or GitHub Pages)
     isProduction: window.location.hostname !== 'localhost' && window.location.hostname !== '127.0.0.1',
     
