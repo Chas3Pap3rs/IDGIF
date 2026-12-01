@@ -36,7 +36,7 @@ function initializeHomeSearch() {
   if (randomButton) {
     randomButton.addEventListener('click', function(e) {
       e.preventDefault();
-      window.location.href = config.getSearchPageUrl('random');
+      window.location.href = config.getSearchPageUrl(pickRandomWord());
     });
   }
 }
